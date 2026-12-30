@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpfa"
+version = "0.1.0"
+readme = "README.md"
+license = {file = "LICENSE"}
+description = "Differential Pathway Flux Analysis (DPFA) for context-specific genome-scale metabolic models"
+requires-python = ">=3.10"
+dependencies = [
+    "cobra",
+    "pillow",
+    "plotly>=6,<8",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "scipy",
+    "seaborn",
+    "statsmodels",
+]
+
+[tool.setuptools]
+package-dir = {"dpfa" = "."}
+packages = ["dpfa", "dpfa.rdpfa", "dpfa.mcdpfa", "dpfa.utils", "dpfa.subsystem_matrix"]
+
+[project.scripts]
+dpfa = "dpfa.analysis:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+html = ["plotly>=6,<8"]
+
+[tool.setuptools.package-data]
+dpfa = ["html_report_template.html", "html_report_app.js"]

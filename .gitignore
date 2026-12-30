@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+results/
+subsystem_matrix/xref.db
+subsystem_matrix/reaction.txt
+subsystem_matrix/br08901.json
+subsystem_matrix/subsystem_matrix.csv

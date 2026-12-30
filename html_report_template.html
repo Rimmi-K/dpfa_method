@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPFA report</title>
+<style>
+:root { font-family: Arial, sans-serif; color: #172430; background: #f3f5f7; }
+body { margin: 0; }
+header { padding: 18px 24px 12px; }
+h1 { margin: 0 0 12px; font-size: 22px; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; font-size: 13px; }
+#controls label { display: flex; align-items: center; gap: 6px; }
+#controls details { flex-basis: 100%; }
+#controls summary { cursor: pointer; color: #24577b; width: fit-content; }
+#advanced { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 12px; }
+#custom { color: #88511a; }
+input[type=number] { width: 68px; }
+button, input { font: inherit; }
+button { border: 1px solid #8898a6; border-radius: 4px; background: white; color: inherit; padding: 6px 10px; cursor: pointer; }
+#status { font-size: 13px; margin: 10px 0 0; min-height: 1.2em; }
+#viewport { overflow-x: auto; padding: 0 12px 16px; }
+#figure { display: grid; grid-template-columns: max-content max-content; column-gap: 12px; row-gap: 8px; width: max-content; background: white; margin: 0 auto; }
+#panel-c { grid-column: 1 / -1; }
+@page { size: landscape; margin: 8mm; }
+@media print {
+  html, body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  header, #png-canvas, .hoverlayer, .modebar-container { display: none !important; }
+  #viewport { overflow: visible; padding: 0; }
+  #figure { zoom: var(--print-zoom, 1); break-inside: avoid; margin: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1 id="heading">DPFA</h1>
+<div id="controls" role="group" aria-label="Report filters">
+<label>Y<sub>P</sub><sup>dev</sup> ≥ <input id="y" type="number" min="0" step="0.05"></label>
+<label><span>|<i>C</i><sub><i>m</i>,<i>P</i></sub><sup>adj</sup>| ≥</span> <input id="scc" type="number" min="0" max="1" step="0.01"></label>
+<label>f<sub>glob</sub> ≥ <input id="fglob" type="number" min="0" max="1" step="0.001"></label>
+<label><input type="radio" name="display" id="candidates">Candidates</label>
+<label><input type="radio" name="display" id="linking" checked>Linking</label>
+<button id="save-png" type="button" disabled>Save PNG (300 DPI)</button>
+<button id="save-pdf" type="button" disabled>Save PDF</button>
+<span id="custom" hidden>Custom settings</span>
+<button id="reset" type="button" hidden>Reset to defaults</button>
+<details>
+<summary>Advanced settings</summary>
+<div id="advanced">
+<label title="When off, one passing pathway is enough for a candidate. Other selected pathways can contribute informative reactions even below the thresholds."><input id="strict" type="checkbox" checked>Require thresholds in multiple pathways</label>
+<label title="One different informative reaction is enough. Empty sets never count."><input id="shared" type="checkbox" checked>Require distinct informative DRF sets</label>
+<label title="Hide pathways whose contributing reactions are covered by a higher-scoring pathway."><input id="nested" type="checkbox">Hide nested pathways (*)</label>
+<label>Minimum linked pathways <input id="minimum" type="number" min="2" step="1"></label>
+</div>
+</details>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</header>
+<main id="viewport"><div id="figure" role="group" aria-label="Three DPFA panels">
+<div id="panel-a" aria-label="Redistribution profile"></div>
+<div id="panel-b" aria-label="Pathway state profile"></div>
+<div id="panel-c" aria-label="Metabolite redistribution map"></div>
+</div></main>
+<canvas id="png-canvas" hidden></canvas>
+<script type="application/json" id="report-data">@@DATA@@</script>
+<script type="text/plain" id="plotly-fallback">@@PLOTLY@@</script>
+<script>
+const plotlyReady = new Promise((resolve, reject) => {
+  const script = document.createElement("script");
+  let finished = false;
+  function fallback() {
+    if (finished) return;
+    finished = true;
+    script.remove();
+    const local = document.createElement("script");
+    local.textContent = document.getElementById("plotly-fallback").textContent;
+    document.head.append(local);
+    if (window.Plotly) resolve(window.Plotly);
+    else reject(new Error("Could not load Plotly.js"));
+  }
+  if (!navigator.onLine) {
+    fallback();
+    return;
+  }
+  script.src = "https://cdn.plot.ly/plotly-@@VERSION@@.min.js";
+  script.onload = () => {
+    if (finished) return;
+    if (!window.Plotly) { fallback(); return; }
+    finished = true;
+    resolve(window.Plotly);
+  };
+  script.onerror = fallback;
+  document.head.append(script);
+  setTimeout(fallback, 1000);
+});
+@@APP@@
+</script>
+</body></html>
