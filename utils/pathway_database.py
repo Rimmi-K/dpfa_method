@@ -46,14 +46,18 @@ class PathwayDatabase:
         self.edges = pd.read_csv(edges_path, dtype=str).fillna("")
 
         reaction_ids = set(self.nodes.loc[self.nodes["type"] == "reaction", "id"])
-        pathway_name_by_id = dict(zip(
-            self.nodes.loc[self.nodes["type"] == "pathway", "id"],
-            self.nodes.loc[self.nodes["type"] == "pathway", "name"],
-        ))
-        domain_name_by_id = dict(zip(
-            self.nodes.loc[self.nodes["type"] == "domain", "id"],
-            self.nodes.loc[self.nodes["type"] == "domain", "name"],
-        ))
+        pathway_name_by_id = dict(
+            zip(
+                self.nodes.loc[self.nodes["type"] == "pathway", "id"],
+                self.nodes.loc[self.nodes["type"] == "pathway", "name"],
+            )
+        )
+        domain_name_by_id = dict(
+            zip(
+                self.nodes.loc[self.nodes["type"] == "domain", "id"],
+                self.nodes.loc[self.nodes["type"] == "domain", "name"],
+            )
+        )
 
         self.all_reactions = sorted(reaction_ids)
         self.all_pathways = sorted(set(pathway_name_by_id.values()))
@@ -73,7 +77,9 @@ class PathwayDatabase:
         else:
             self.matrix = (
                 part_of.assign(value=1)
-                .pivot_table(index="source", columns="pathway_name", values="value", aggfunc="max", fill_value=0)
+                .pivot_table(
+                    index="source", columns="pathway_name", values="value", aggfunc="max", fill_value=0
+                )
                 .reindex(index=self.all_reactions, columns=self.all_pathways, fill_value=0)
                 .astype(int)
             )
@@ -83,10 +89,12 @@ class PathwayDatabase:
             & self.edges["source"].isin(pathway_name_by_id)
             & self.edges["target"].isin(domain_name_by_id)
         ]
-        self.pathway_to_domain: Dict[str, str] = dict(zip(
-            part_of_domain["source"].map(pathway_name_by_id),
-            part_of_domain["target"].map(domain_name_by_id),
-        ))
+        self.pathway_to_domain: Dict[str, str] = dict(
+            zip(
+                part_of_domain["source"].map(pathway_name_by_id),
+                part_of_domain["target"].map(domain_name_by_id),
+            )
+        )
         self.all_domains = sorted(set(self.pathway_to_domain.values()))
 
         logging.info(
@@ -157,10 +165,7 @@ class PathwayDatabase:
         if not exclude_empty:
             return self.all_pathways.copy()
 
-        return [
-            pw for pw in self.all_pathways
-            if self.matrix[pw].sum() > 0
-        ]
+        return [pw for pw in self.all_pathways if self.matrix[pw].sum() > 0]
 
     def get_all_reactions(self, with_pathways_only: bool = False) -> List[str]:
         """
@@ -170,23 +175,14 @@ class PathwayDatabase:
         if not with_pathways_only:
             return self.all_reactions.copy()
 
-        return [
-            rxn for rxn in self.all_reactions
-            if self.matrix.loc[rxn].sum() > 0
-        ]
+        return [rxn for rxn in self.all_reactions if self.matrix.loc[rxn].sum() > 0]
 
-    def map_to_unified(
-        self,
-        kegg_pathway: str,
-        unified_mapping: Optional[Dict[str, str]] = None
-    ) -> str:
+    def map_to_unified(self, kegg_pathway: str, unified_mapping: Optional[Dict[str, str]] = None) -> str:
         """Keep the original pathway name when no mapping is supplied."""
         return (unified_mapping or {}).get(kegg_pathway, kegg_pathway)
 
     def assign_global_colors(
-        self,
-        pathways: Optional[List[str]] = None,
-        palette: str = "tab20"
+        self, pathways: Optional[List[str]] = None, palette: str = "tab20"
     ) -> Dict[str, str]:
         """
         Assign unique colors to metabolic pathways.
@@ -204,16 +200,13 @@ class PathwayDatabase:
 
         try:
             cmap = plt.get_cmap(palette)
-            if palette.startswith('tab'):
+            if palette.startswith("tab"):
                 base_colors = [mcolors.rgb2hex(cmap(i)) for i in range(cmap.N)]
-            elif palette.startswith('Set'):
+            elif palette.startswith("Set"):
                 base_colors = [mcolors.rgb2hex(cmap(i)) for i in range(cmap.N)]
             else:
                 n_colors = min(len(pathways), 50)
-                base_colors = [
-                    mcolors.rgb2hex(cmap(i / n_colors))
-                    for i in range(n_colors)
-                ]
+                base_colors = [mcolors.rgb2hex(cmap(i / n_colors)) for i in range(n_colors)]
         except Exception as e:
             logging.warning(f"Palette {palette} not available, using default: {e}")
             base_colors = list(mcolors.TABLEAU_COLORS.values())
@@ -237,6 +230,7 @@ class PathwayDatabase:
 
             if color in used_colors:
                 import random
+
                 random.seed(hash_val)
                 color = f"#{random.randint(0, 0xFFFFFF):06x}"
 
@@ -256,12 +250,36 @@ class PathwayDatabase:
             pathways = self.get_all_pathways(exclude_empty=True)
 
         base_colors = [
-            '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
-            '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf',
-            '#aec7e8', '#ffbb78', '#98df8a', '#ff9896', '#c5b0d5',
-            '#c49c94', '#f7b6d2', '#c7c7c7', '#dbdb8d', '#9edae5',
-            '#393b79', '#637939', '#8c6d31', '#843c39', '#7b4173',
-            '#5254a3', '#8ca252', '#bd9e39', '#ad494a', '#a55194'
+            "#1f77b4",
+            "#ff7f0e",
+            "#2ca02c",
+            "#d62728",
+            "#9467bd",
+            "#8c564b",
+            "#e377c2",
+            "#7f7f7f",
+            "#bcbd22",
+            "#17becf",
+            "#aec7e8",
+            "#ffbb78",
+            "#98df8a",
+            "#ff9896",
+            "#c5b0d5",
+            "#c49c94",
+            "#f7b6d2",
+            "#c7c7c7",
+            "#dbdb8d",
+            "#9edae5",
+            "#393b79",
+            "#637939",
+            "#8c6d31",
+            "#843c39",
+            "#7b4173",
+            "#5254a3",
+            "#8ca252",
+            "#bd9e39",
+            "#ad494a",
+            "#a55194",
         ]
 
         colors = {}
@@ -280,6 +298,7 @@ class PathwayDatabase:
 
             if color in used_colors:
                 import random
+
                 random.seed(hash_val)
                 color = f"#{random.randint(0, 0xFFFFFF):06x}"
 
