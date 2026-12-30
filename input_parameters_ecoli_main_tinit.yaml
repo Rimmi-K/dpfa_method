@@ -1,0 +1,257 @@
+paths:
+  base_model: "data/iJO1366.xml"
+  pathway_database: "data/subsystem_graphs/iJO1366_main"  # iJO1366_kegg + config/annotation_overrides_kegg.csv; the original graph stays in data/subsystem_graphs/iJO1366_kegg as reference
+  base_output_dir: "results/main_init/gerosa/dpfa"
+subsystem_matrix_build:
+  model_path: "data/iJO1366.json"
+  output_dir: "data/subsystem_graphs/iJO1366"
+  reaction_subsystem_fixes: {}
+  subsystem_normalization: {}
+  subsystems_to_remove: []
+  transport_categories: {}
+  fuzzy_domain_threshold: 0.6
+  multi_pathway_review_threshold: 2
+tissues:
+  - tissue: "Ecoli_Gerosa2015_Acetate"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Acetate.json"
+    output_dir: "results/main_init/gerosa/dpfa/Acetate_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Fructose"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Fructose.json"
+    output_dir: "results/main_init/gerosa/dpfa/Fructose_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Galactose"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Galactose.json"
+    output_dir: "results/main_init/gerosa/dpfa/Galactose_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Gluconate"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Gluconate.json"
+    output_dir: "results/main_init/gerosa/dpfa/Gluconate_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Glycerol"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glycerol.json"
+    output_dir: "results/main_init/gerosa/dpfa/Glycerol_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Pyruvate"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Pyruvate.json"
+    output_dir: "results/main_init/gerosa/dpfa/Pyruvate_vs_Glucose"
+  - tissue: "Ecoli_Gerosa2015_Succinate"
+    control_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Glucose.json"
+    experimental_model: "data/Ecoli_Gerosa2015/CS_GSMs_tINIT/tinit_Succinate.json"
+    output_dir: "results/main_init/gerosa/dpfa/Succinate_vs_Glucose"
+analysis:
+  compact_output: true
+  html_report_enabled: true
+  drf_threshold: 0.3                # Unused -- DRF_category now comes from signed Canberra centred on the signed background C~ (see utils.flux_utils.create_DRF); kept for reverting create_DRF's old fixed-threshold path
+  flux_diff_threshold: 0.0         # Minimum flux difference for analysis
+  secretion_threshold: 1.0e-6      # Threshold for exchange reactions
+  mc_dpfa_min_pathway_coverage: 2
+  mc_dpfa_log2fc_threshold: 0.5     # min |log2FC| of metabolite flux-sum to be plotted (was hardcoded to 0.5)
+  mc_dpfa_score: "scc_adj"
+  mc_dpfa_scc_threshold: 0.2
+  mc_dpfa_f_glob_min: 0.077
+  mc_dpfa_extend_pathways: false   # since 2026-10-07: the heatmap shows the same pages of pathways as r-DPFA
+  mc_dpfa_extend_scc_threshold: 0.3
+  cross_comparison: true
+  cross_comparison_max_shared_switches: 2
+  pathway_ranking_min_reactions: 3
+  ydev_threshold: 1.0
+  lambda_threshold: null
+  pathway_ranking_top_k: null
+  unique_ranking_top_k: 10
+visualization:
+  drf_figsize: [12, 8]
+  drf_min_bar_width: 0.3
+  drf_max_bar_width: 1.5
+  drf_xlim_max: 70  # Maximum X-axis value (reactions count). Set to null for auto-scale
+  heatmap_figsize: [14, 10]
+  heatmap_cmap: "RdBu_r"
+  heatmap_center: 0
+pathway_merging_enabled: false  # set false to skip merging, regardless of the groups below
+pathway_merging:
+  "Energy metabolism":
+    - "Oxidative Phosphorylation"
+    - "Citric Acid Cycle"
+    - "Glycolysis/Gluconeogenesis"
+    - "Pyruvate Metabolism"
+    - "Pentose Phosphate Pathway"
+    - "Pentose And Glucuronate Interconversions"
+    - "Glutathione Metabolism"
+  "Lipid metabolism":
+    - "Fatty Acid Biosynthesis"
+    - "Fatty Acid Degradation"
+    - "Fatty Acid Metabolism"
+    - "Triacylglycerol Synthesis"
+    - "Synthesis And Degradation Of Ketone Bodies"
+    - "Cholesterol Metabolism"
+    - "Glycerophospholipid Metabolism"
+  "AA central (Ala/Asp/Glu, Gly/Ser/Thr)":
+    - "Alanine, Aspartate And Glutamate Metabolism"
+    - "Glycine, Serine And Threonine Metabolism"
+    - "Biosynthesis Of Amino Acids"
+  "BCAA metabolism (Val/Leu/Iso)":
+    - "Valine, Leucine And Isoleucine Biosynthesis"
+    - "Valine, Leucine And Isoleucine Degradation"
+  "AA other":
+    - "Cysteine And Methionine Metabolism"
+    - "Tryptophan Metabolism"
+    - "Lysine Degradation"
+    - "Arginine Biosynthesis"
+    - "Butanoate Metabolism"
+  "Nitrogen disposal":
+    - "Nitrogen Metabolism"
+    - "Urea Cycle"
+    - "Purine Metabolism"
+  "Nucleotide metabolism":
+    - "Purine Synthesis"
+    - "Pyrimidine Synthesis"
+    - "Pyrimidine Metabolism"
+    - "Pyrimidine Catabolism"
+    - "Nucleotide Interconversion"
+    - "Nucleotide Metabolism"
+  "Folate metabolism":
+    - "Folate Metabolism"
+  "Mitochondrial transport":
+    - "Transport, Mitochondrial"
+  "Extracellular Transport":
+    - "Extracellular Transport"
+pathway_filter:
+  enabled: true   # set false to skip filtering, regardless of mode/whitelist/blacklist below
+  mode: "blacklist"
+  blacklist:
+    - "Transport and exchange"            # not a KEGG pathway (1109 reactions)
+    - "Carbon fixation by Calvin cycle"   # map00710: not an E. coli pathway, duplicates glycolysis / PPP reactions
+    - "Methane metabolism"                # map00680: same
+    - "Other carbon fixation pathways"    # map00720: same rule -- added on that assumption, to be checked
+    - "Mycolic acid biosynthesis"         # map00074: not an E. coli pathway; 2 model reactions (ACCOAC, MCOATA), both in Fatty acid biosynthesis
+    - "Aflatoxin biosynthesis"            # map00254: not an E. coli pathway; 1 model reaction (ACCOAC)
+  whitelist:
+    - "Energy metabolism"
+    - "Lipid metabolism"
+    - "AA central (Ala/Asp/Glu, Gly/Ser/Thr)"
+    - "AA other"
+    - "BCAA metabolism (Val/Leu/Iso)"
+    - "Nucleotide metabolism"
+    - "Folate Metabolism"
+    - "Nitrogen disposal"
+    - "Mitochondrial transport"
+    - "Extracellular Transport"
+    - "Terpenoid Backbone Biosynthesis"
+metabolite_name_shortcuts:
+  l-2-aminoadipate: Aminoadipate derivatives
+  2-oxoadipate: Aminoadipate derivatives
+  nadp(+): NADP+
+  nadp: NADP+
+  nad(+): NAD+
+  nad+: NAD+
+  nicotinamide adenine dinucleotide phosphate: NADP+
+  nicotinamide adenine dinucleotide: NAD+
+  phosphatidylserine: PtSer
+  l-phenylalanine: L-Phe
+  l-phenylala: L-Phe
+  l-glutamate(1-): L-Glu
+  l-lysinium(1+): Lys
+  l-argininium(1+): Arg
+  l-glutamate: L-Glu
+  l-cysteine: L-Cys
+  l-alanine: L-Ala
+  l-proline: L-Pro
+  l-valine: L-Val
+  l-glu(1-): L-Glu
+  l-pro: L-Pro
+  l-val: L-Val
+  arginine: Arg
+  glycine: Gly
+  lysine: Lys
+  5,10-methylenetetrahydrofolate: Folate pool
+  5,10-methenyltetrahydrofolate: Folate pool
+  10-formyltetrahydrofolate: Folate pool
+  5-methyltetrahydrofolate: Folate pool
+  5,6,7,8-tetrahydrofolate: Folate pool
+  tetrahydrofolate: Folate pool
+  dihydrofolate: Folate pool
+  hydroxymethylglutaryl-coa: Ketone/FA-CoA
+  (s)-3-hydroxyisobutyryl-coa: Ketone/FA-CoA
+  2-methylprop-2-enoyl-coa: Ketone/FA-CoA
+  (s)-3-hydroxybutanoyl-coa: Ketone/FA-CoA
+  acetyl-coenzyme a: Acetyl-CoA pool
+  acetoacetyl-coa: Ketone/FA-CoA
+  crotonoyl-coa: Ketone/FA-CoA
+  acetyl-coa: Acetyl-CoA pool
+  acac-coa: Ketone/FA-CoA
+  3-hb-coa: Ketone/FA-CoA
+  cro-coa: Ketone/FA-CoA
+  acetylcoa: Acetyl-CoA pool
+  coenzyme a: CoA pool
+  coa: CoA pool
+  d-glucose: Glc
+  glucose: Glc
+  deoxyadenosine: A-nucleotides
+  datp: A-nucleotides
+  dadp: A-nucleotides
+  damp: A-nucleotides
+  atp: A-nucleotides
+  adp: A-nucleotides
+  amp: A-nucleotides
+  ado: A-nucleotides
+  dgtp: G-nucleotides
+  dgdp: G-nucleotides
+  dgmp: G-nucleotides
+  gtp: G-nucleotides
+  gdp: G-nucleotides
+  gmp: G-nucleotides
+  dguo: G-nucleotides
+  guo: G-nucleotides
+  dctp: C-nucleotides
+  dcdp: C-nucleotides
+  dcmp: C-nucleotides
+  ctp: C-nucleotides
+  cdp: C-nucleotides
+  cmp: C-nucleotides
+  dcyd: C-nucleotides
+  cyd: C-nucleotides
+  ditp: I-nucleotides
+  didp: I-nucleotides
+  dimp: I-nucleotides
+  itp: I-nucleotides
+  idp: I-nucleotides
+  imp: I-nucleotides
+  dino: I-nucleotides
+  inosine: I-nucleotides
+  dttp: T-nucleotides
+  dtdp: T-nucleotides
+  dtmp: T-nucleotides
+  dthd: T-nucleotides
+  pyruvate: Pyr
+  pyr: Pyr
+  3-methyl-2-oxobutanoate: BCAA α-ketoacids
+  2-methyl-3-oxopropanoate: BCAA α-ketoacids
+  2-oxobutanoate: BCAA α-ketoacids
+  beta-hydroxybutyrate: Ketone bodies
+  3-hydroxybutyrate: Ketone bodies
+  acetoacetate: Ketone bodies
+  carbon dioxide: CO2
+  hydrogen phosphate: Pi
+  inorganic phosphate: Pi
+  orthophosphate: Pi
+  hydrogenphosphate: Pi
+  hydrogen carbonate: HCO3-
+  hydrogencarbonate: HCO3-
+  bicarbonate: HCO3-
+  ammonium: NH4+
+  water: H2O
+  proton: H+
+  hco3-: HCO3-
+  nh4+: NH4+
+  nh4: NH4+
+  h2o: H2O
+  co2: CO2
+  pi: Pi
+  h+: H+
+  carbamoyl phosphate: Carb-P
+  carbamoyl p: Carb-P
+  (4-): ''
+  (3-): ''
+  (2-): ''
+  (1-): ''

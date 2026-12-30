@@ -1,0 +1,12 @@
+paths:
+  base_model: data/model.json
+  pathway_database: data/pathways
+  base_output_dir: results
+tissues:
+  - tissue: example
+    control_model: data/control.json
+    experimental_model: data/experimental.json
+    output_dir: results/example
+analysis:
+  compact_output: true
+  html_report_enabled: true
